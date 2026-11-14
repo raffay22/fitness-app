@@ -51,6 +51,14 @@ app.use((err, req, res, next) => {
   } else if (err.name === 'CastError') {
     statusCode = 400;
     message = 'Invalid id';
+  } else if (
+    err.name === 'MongoServerSelectionError' ||
+    err.name === 'MongooseServerSelectionError' ||
+    /SSL|tlsv1|ECONNREFUSED|ENOTFOUND|server selection/i.test(err.message || '')
+  ) {
+    statusCode = 503;
+    message =
+      'Database connection failed. Check Atlas Network Access (IP allowlist) and try again.';
   }
 
   res.status(statusCode).json({ message });

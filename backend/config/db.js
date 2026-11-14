@@ -37,7 +37,21 @@ const connectDB = async () => {
     );
   }
 
-  const connection = await mongoose.connect(uri);
+  mongoose.set('bufferTimeoutMS', 20000);
+
+  const connection = await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 20000,
+    socketTimeoutMS: 45000,
+  });
+
+  mongoose.connection.on('error', (err) => {
+    console.error('MongoDB connection error:', err.message);
+  });
+
+  mongoose.connection.on('disconnected', () => {
+    console.warn('MongoDB disconnected. Will try to reconnect automatically.');
+  });
+
   console.log(`MongoDB connected: ${connection.connection.host}`);
 };
 

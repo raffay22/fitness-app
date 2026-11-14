@@ -173,7 +173,7 @@ export default function Progress() {
                 })
               }
             >
-              <FileText size={16} /> Export report
+              <FileText size={16} /> Open pro report
             </Button>
           </div>
         </div>
