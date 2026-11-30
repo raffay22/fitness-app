@@ -106,11 +106,11 @@ export default function Register() {
           <form className="space-y-4" onSubmit={onSubmit} noValidate>
             <Field label="Username" id="username" error={errors.username}>
               <div className="relative">
-                <UserRound className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={16} />
+                <UserRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                 <input
                   id="username"
                   name="username"
-                  className={`${inputClassName} pl-10`}
+                  className={`${inputClassName} input-with-icon`}
                   value={form.username}
                   onChange={onChange}
                   placeholder="Athlete name"
@@ -120,12 +120,12 @@ export default function Register() {
 
             <Field label="Email" id="email" error={errors.email}>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={16} />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                 <input
                   id="email"
                   name="email"
                   type="email"
-                  className={`${inputClassName} pl-10`}
+                  className={`${inputClassName} input-with-icon`}
                   value={form.email}
                   onChange={onChange}
                   placeholder="you@example.com"
@@ -135,12 +135,12 @@ export default function Register() {
 
             <Field label="Password" id="password" error={errors.password}>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={16} />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                 <input
                   id="password"
                   name="password"
                   type="password"
-                  className={`${inputClassName} pl-10`}
+                  className={`${inputClassName} input-with-icon`}
                   value={form.password}
                   onChange={onChange}
                   placeholder="At least 6 characters"
@@ -149,15 +149,18 @@ export default function Register() {
             </Field>
 
             <Field label="Confirm password" id="confirmPassword" error={errors.confirmPassword}>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                className={inputClassName}
-                value={form.confirmPassword}
-                onChange={onChange}
-                placeholder="Repeat password"
-              />
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  className={`${inputClassName} input-with-icon`}
+                  value={form.confirmPassword}
+                  onChange={onChange}
+                  placeholder="Repeat password"
+                />
+              </div>
             </Field>
 
             {submitError && (

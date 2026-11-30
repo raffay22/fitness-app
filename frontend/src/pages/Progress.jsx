@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Activity, Download, FileText, Trash2 } from 'lucide-react';
+import { Activity, Clock3, Dumbbell, Download, FileText, Flame, Trash2 } from 'lucide-react';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Field, { inputClassName } from '../components/Field';
@@ -30,6 +30,18 @@ const emptyForm = () => ({
 });
 
 const PROGRESS_IMG = '/images/hero-progress.jpg';
+const MET_BY_CATEGORY_AND_EFFORT = {
+  Strength: { light: 2.5, moderate: 3.5, vigorous: 6 },
+  Cardio: { light: 3, moderate: 6, vigorous: 8 },
+};
+
+const estimateWorkoutCalories = (workout, bodyWeightLb) => {
+  if (!bodyWeightLb || !workout.durationMinutes) return null;
+  const met = MET_BY_CATEGORY_AND_EFFORT[workout.category]?.[workout.effort || 'moderate'];
+  if (!met) return null;
+  const bodyWeightKg = bodyWeightLb * 0.45359237;
+  return Math.round((met * 3.5 * bodyWeightKg * Number(workout.durationMinutes)) / 200);
+};
 
 export default function Progress() {
   const { user } = useAuth();
@@ -97,6 +109,34 @@ export default function Progress() {
       }));
   }, [workouts]);
 
+  const latestWeightEntry = entries.reduce((latest, entry) =>
+    !latest || new Date(entry.date) > new Date(latest.date) ? entry : latest, null);
+  const latestWeight = Number(latestWeightEntry?.weight) || 0;
+  const weekStart = new Date();
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+  const thisWeeksWorkouts = workouts.filter((workout) => {
+    const workoutDate = new Date(workout.date);
+    return workoutDate >= weekStart && workoutDate < weekEnd;
+  });
+  const thisWeeksMinutes = thisWeeksWorkouts.reduce(
+    (sum, workout) => sum + (Number(workout.durationMinutes) || 0), 0
+  );
+  const calorieCoverage = thisWeeksWorkouts.filter(
+    (workout) => Number(workout.durationMinutes) > 0
+  ).length;
+  const thisWeeksCalories = thisWeeksWorkouts.reduce(
+    (sum, workout) => sum + (estimateWorkoutCalories(workout, latestWeight) || 0), 0
+  );
+  const thisWeeksVolume = thisWeeksWorkouts.reduce(
+    (sum, workout) => sum + (workout.exercises || []).reduce(
+      (workoutSum, exercise) => workoutSum + (Number(exercise.sets) || 0) *
+        (Number(exercise.reps) || 0) * (Number(exercise.weight) || 0), 0
+    ), 0
+  );
+
   const onSubmit = async (event) => {
     event.preventDefault();
     setError('');
@@ -151,7 +191,7 @@ export default function Progress() {
               Progress Analytics
             </h2>
             <p className="mt-2 text-sm text-zinc-200">
-              Watch weight and lifting trends with vivid charts.
+              Training stats update from saved workouts. Add a body weight entry occasionally to track your body trend and estimate workout calories.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -185,8 +225,35 @@ export default function Progress() {
         </p>
       )}
 
+      <Card title="This week at a glance" icon={<Activity size={18} />}>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { label: 'Workouts', value: thisWeeksWorkouts.length, suffix: 'sessions', icon: Dumbbell, color: 'text-lime-300' },
+            { label: 'Training time', value: thisWeeksMinutes, suffix: 'minutes', icon: Clock3, color: 'text-cyan-300' },
+            { label: 'Estimated burn', value: latestWeight && calorieCoverage ? thisWeeksCalories.toLocaleString() : '—', suffix: 'kcal', icon: Flame, color: 'text-orange-300' },
+            { label: 'Training volume', value: thisWeeksVolume.toLocaleString(), suffix: 'kg × reps', icon: Activity, color: 'text-violet-300' },
+          ].map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <div key={stat.label} className="rounded-2xl border border-white/8 bg-black/25 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{stat.label}</p>
+                  <Icon size={16} className={stat.color} />
+                </div>
+                <p className={`mt-2 text-2xl font-extrabold ${stat.color}`}>{loading ? '—' : stat.value}</p>
+                <p className="mt-1 text-xs text-zinc-500">{stat.suffix}</p>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-4 text-xs leading-relaxed text-zinc-400">
+          Workout count, minutes, and lifting volume come from your saved sessions. Calorie burn is an estimate based on logged duration, effort, workout type, and your latest weight{latestWeight ? ` (${latestWeight} lb)` : ''}; it is not a wearable measurement. {calorieCoverage < thisWeeksWorkouts.length ? `${thisWeeksWorkouts.length - calorieCoverage} session(s) need duration to be included.` : ''}{!latestWeight ? ' Log your weight below once to enable estimates.' : ''}
+        </p>
+      </Card>
+
       <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-        <Card title="Log body metrics" icon={<Activity size={18} />}>
+        <Card title="Body weight & measurements" icon={<Activity size={18} />}>
+          <p className="mb-4 text-sm text-zinc-400">These come from a scale or tape measure, so enter them when you measure—weekly is enough. They are separate from your automatically updated workout stats.</p>
           <form className="space-y-4" onSubmit={onSubmit}>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Date" id="progressDate">
@@ -198,7 +265,7 @@ export default function Progress() {
                   onChange={(e) => setForm((prev) => ({ ...prev, date: e.target.value }))}
                 />
               </Field>
-              <Field label="Weight" id="weight">
+              <Field label="Body weight (lb)" id="weight">
                 <input
                   id="weight"
                   type="number"
@@ -207,7 +274,7 @@ export default function Progress() {
                   className={inputClassName}
                   value={form.weight}
                   onChange={(e) => setForm((prev) => ({ ...prev, weight: e.target.value }))}
-                  placeholder="lb"
+                  placeholder="e.g. 165"
                 />
               </Field>
             </div>
@@ -236,7 +303,7 @@ export default function Progress() {
         </Card>
 
         <div className="space-y-6">
-          <Card title="Weight over time" icon={<Activity size={18} />}>
+          <Card title="Body weight trend (lb)" icon={<Activity size={18} />}>
             {loading ? (
               <p className="text-sm text-zinc-500">Loading chart…</p>
             ) : weightSeries.length === 0 ? (
@@ -253,7 +320,7 @@ export default function Progress() {
                     <Line
                       type="monotone"
                       dataKey="weight"
-                      name="Weight"
+                      name="Weight (lb)"
                       stroke="#ff6a1a"
                       strokeWidth={3}
                       dot={{ fill: '#ff6a1a', r: 4 }}
@@ -264,7 +331,7 @@ export default function Progress() {
             )}
           </Card>
 
-          <Card title="Max lift progression" icon={<Activity size={18} />}>
+          <Card title="Max lift progression (kg)" icon={<Dumbbell size={18} />}>
             {loading ? (
               <p className="text-sm text-zinc-500">Loading chart…</p>
             ) : liftingSeries.length === 0 ? (
@@ -283,7 +350,7 @@ export default function Progress() {
                     <Line
                       type="monotone"
                       dataKey="maxLift"
-                      name="Max lift"
+                      name="Max lift (kg)"
                       stroke="#b8f34d"
                       strokeWidth={3}
                       dot={{ fill: '#b8f34d', r: 4 }}

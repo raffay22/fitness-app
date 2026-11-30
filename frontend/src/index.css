@@ -154,6 +154,27 @@ a {
   box-shadow: 0 0 0 3px rgba(255, 106, 26, 0.15);
 }
 
+.input-field.input-with-icon,
+.has-icon .input-field,
+.input-with-icon {
+  padding-left: 3.25rem !important;
+}
+
+.input-field option,
+select.input-field option {
+  background: #141721;
+  color: #f7f8fb;
+  padding: 8px 12px;
+}
+
+.input-field optgroup,
+select.input-field optgroup {
+  background: #0d1017;
+  color: #ff9a4d;
+  font-weight: 700;
+  padding: 6px 10px;
+}
+
 .hero-media {
   position: absolute;
   inset: 0;

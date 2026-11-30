@@ -29,6 +29,8 @@ const createWorkout = asyncHandler(async (req, res) => {
     category: req.body.category,
     exercises: req.body.exercises,
     date: req.body.date,
+    durationMinutes: req.body.durationMinutes,
+    effort: req.body.effort,
     notes: req.body.notes,
   });
 
@@ -50,7 +52,15 @@ const updateWorkout = asyncHandler(async (req, res) => {
     throw new Error('Workout not found');
   }
 
-  assignFields(workout, req.body, ['title', 'category', 'exercises', 'date', 'notes']);
+  assignFields(workout, req.body, [
+    'title',
+    'category',
+    'exercises',
+    'date',
+    'durationMinutes',
+    'effort',
+    'notes',
+  ]);
   const updated = await workout.save();
   res.status(200).json(updated);
 });

@@ -55,6 +55,16 @@ const workoutSchema = new mongoose.Schema(
       type: Date,
       required: [true, 'Date is required'],
     },
+    durationMinutes: {
+      type: Number,
+      min: [1, 'Duration must be at least one minute'],
+      default: null,
+    },
+    effort: {
+      type: String,
+      enum: ['light', 'moderate', 'vigorous'],
+      default: 'moderate',
+    },
     notes: {
       type: String,
       default: '',
